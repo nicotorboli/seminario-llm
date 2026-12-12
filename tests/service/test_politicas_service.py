@@ -2,7 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from service.politicas_service import chunker_estructural, chunker_tamano_fijo
+import integracion.upstash_integracion as upstash_integracion
+from dtos.politicas_dto import PolicyChunk
+from service.politicas_service import chunker_estructural, chunker_tamano_fijo, recuperar_contexto
 
 _RUTA_POLITICAS = Path(__file__).resolve().parents[2] / "politicas_ecommerce_integral.md"
 _IDS_ESTRUCTURALES = [
@@ -68,3 +70,67 @@ def test_chunker_tamano_fijo_reproduce_la_grilla_del_tp4(
 
     assert len(chunks) == cantidad_chunks
     assert sum(chunk.num_tokens for chunk in chunks) == tokens_totales
+
+
+def _reemplazar_query_chunks(monkeypatch: pytest.MonkeyPatch, textos: list[str]) -> list[int]:
+    ks_pedidos: list[int] = []
+
+    def query_chunks_falso(consulta: str, k: int, namespace: str = "estructural") -> list[PolicyChunk]:
+        ks_pedidos.append(k)
+        return [
+            PolicyChunk(
+                id=str(indice),
+                texto=texto,
+                seccion=str(indice),
+                titulo="titulo",
+                estrategia="estructural",
+                parametros=None,
+                num_tokens=1,
+            )
+            for indice, texto in enumerate(textos)
+        ]
+
+    monkeypatch.setattr(upstash_integracion, "query_chunks", query_chunks_falso)
+    return ks_pedidos
+
+
+def test_recuperar_contexto_consolida_los_fragmentos_separados_por_una_linea(monkeypatch: pytest.MonkeyPatch) -> None:
+    _reemplazar_query_chunks(monkeypatch, ["fragmento uno", "fragmento dos"])
+
+    assert recuperar_contexto("cafetera", 2) == "fragmento uno\n\n=====\n\nfragmento dos"
+
+
+def test_recuperar_contexto_pide_a_upstash_tantos_fragmentos_como_k(monkeypatch: pytest.MonkeyPatch) -> None:
+    ks_pedidos = _reemplazar_query_chunks(monkeypatch, [])
+
+    recuperar_contexto("cafetera", 4)
+
+    assert ks_pedidos == [4]
+
+
+def test_recuperar_contexto_sin_fragmentos_devuelve_texto_vacio(monkeypatch: pytest.MonkeyPatch) -> None:
+    _reemplazar_query_chunks(monkeypatch, [])
+
+    assert recuperar_contexto("tema inexistente", 3) == ""
+
+
+def test_recuperar_contexto_con_mensaje_vacio_falla_antes_de_consultar(monkeypatch: pytest.MonkeyPatch) -> None:
+    ks_pedidos = _reemplazar_query_chunks(monkeypatch, ["fragmento"])
+
+    with pytest.raises(ValueError, match="vacío"):
+        recuperar_contexto("   ", 3)
+    assert ks_pedidos == []
+
+
+@pytest.mark.parametrize("k", [0, -1])
+def test_recuperar_contexto_con_k_menor_a_uno_falla(k: int) -> None:
+    with pytest.raises(ValueError, match="k"):
+        recuperar_contexto("cafetera", k)
+
+
+@pytest.mark.integracion
+def test_recuperar_contexto_trae_la_clausula_de_garantia_para_el_caso_de_la_cafetera() -> None:
+    contexto = recuperar_contexto("Compré una cafetera hace 45 días y dejó de funcionar.", 3)
+
+    assert "2.1 Cobertura de Electrodomésticos y Línea Blanca" in contexto
+    assert "garantía limitada de 90 días corridos" in contexto

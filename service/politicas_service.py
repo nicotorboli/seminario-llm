@@ -5,7 +5,7 @@ import tiktoken
 from langchain_text_splitters import TokenTextSplitter
 
 from dtos.politicas_dto import NAMESPACE_ESTRUCTURAL, PolicyChunk
-from integracion.upstash_integracion import upsert_chunks
+from integracion.upstash_integracion import PoliticasUpstashRetriever, upsert_chunks
 
 _ENCODING_NAME = "cl100k_base"
 _ENCODING = tiktoken.get_encoding(_ENCODING_NAME)
@@ -15,6 +15,8 @@ _PATRON_HEADING_NIVEL_2_O_3 = re.compile(r"^#{2,3}\s+(?!#)(.+?)\s*$")
 _PATRON_HEADING_LIMITE = re.compile(r"^#{1,3}\s+(?!#)")
 _PATRON_SECCION_NUMERADA = re.compile(r"^(\d+(?:\.\d+)*)\s+(.+)$")
 _PATRON_SECCION_NIVEL_2 = re.compile(r"^#{2}\s+SECCIÓN\s+\d", re.IGNORECASE)
+
+_SEPARADOR_DE_FRAGMENTOS = "\n\n=====\n\n"
 
 _RUTA_POLITICAS = os.path.join(
     os.path.dirname(os.path.dirname(__file__)), "politicas_ecommerce_integral.md"
@@ -26,6 +28,15 @@ def indexar_politicas_estructural(ruta_markdown: str = _RUTA_POLITICAS) -> int:
         markdown = archivo.read()
     chunks = chunker_estructural(markdown)
     return indexar_chunks(chunks, namespace=NAMESPACE_ESTRUCTURAL)
+
+
+def recuperar_contexto(mensaje_usuario: str, k: int) -> str:
+    if not mensaje_usuario.strip():
+        raise ValueError("El mensaje del usuario no puede estar vacío")
+    if k < 1:
+        raise ValueError(f"k tiene que ser mayor o igual a 1, pero vale {k}")
+    documentos = PoliticasUpstashRetriever(k=k).invoke(mensaje_usuario)
+    return _SEPARADOR_DE_FRAGMENTOS.join(documento.page_content for documento in documentos)
 
 
 def indexar_chunks(chunks: list[PolicyChunk], namespace: str) -> int:
