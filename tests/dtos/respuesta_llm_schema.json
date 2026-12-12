@@ -1,0 +1,81 @@
+{
+  "$defs": {
+    "AccionYRespuesta": {
+      "properties": {
+        "codigo_accion_sistema": {
+          "title": "Codigo Accion Sistema",
+          "type": "string"
+        },
+        "mensaje_al_cliente": {
+          "title": "Mensaje Al Cliente",
+          "type": "string"
+        }
+      },
+      "required": [
+        "codigo_accion_sistema",
+        "mensaje_al_cliente"
+      ],
+      "title": "AccionYRespuesta",
+      "type": "object"
+    },
+    "AnalisisInterno": {
+      "properties": {
+        "cadena_de_pensamiento": {
+          "title": "Cadena De Pensamiento",
+          "type": "string"
+        },
+        "politica_aplicada": {
+          "title": "Politica Aplicada",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cadena_de_pensamiento",
+        "politica_aplicada"
+      ],
+      "title": "AnalisisInterno",
+      "type": "object"
+    },
+    "MetadatosClasificacion": {
+      "properties": {
+        "categoria": {
+          "title": "Categoria",
+          "type": "string"
+        },
+        "nivel_urgencia": {
+          "title": "Nivel Urgencia",
+          "type": "string"
+        },
+        "necesita_operador_humano": {
+          "title": "Necesita Operador Humano",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "categoria",
+        "nivel_urgencia",
+        "necesita_operador_humano"
+      ],
+      "title": "MetadatosClasificacion",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "analisis_interno": {
+      "$ref": "#/$defs/AnalisisInterno"
+    },
+    "metadatos_clasificacion": {
+      "$ref": "#/$defs/MetadatosClasificacion"
+    },
+    "accion_y_respuesta": {
+      "$ref": "#/$defs/AccionYRespuesta"
+    }
+  },
+  "required": [
+    "analisis_interno",
+    "metadatos_clasificacion",
+    "accion_y_respuesta"
+  ],
+  "title": "RespuestaLLM",
+  "type": "object"
+}
