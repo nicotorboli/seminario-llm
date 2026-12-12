@@ -6,3 +6,5 @@ upstash-vector
 pydantic
 python-dotenv
 tiktoken
+langsmith
+pytest
