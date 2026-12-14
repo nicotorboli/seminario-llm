@@ -3,7 +3,7 @@ import sys
 
 from service.chat_service import procesar_mensaje
 from service.politicas_service import indexar_politicas_estructural
-from settings import MODEL
+from integracion.modelos_integracion import describir_modelos
 
 sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
 
@@ -20,7 +20,7 @@ if __name__ == "__main__":
         cantidad = indexar_politicas_estructural()
         print(f"Indexados {cantidad} chunks (estrategia=estructural)")
     else:
-        print(f"Modelo: {MODEL}")
+        print(f"Modelos: {describir_modelos()}")
         if len(sys.argv) > 1:
             indices = [int(a) for a in sys.argv[1:]]
             casos = [(i, CASOS_DE_PRUEBA[i - 1]) for i in indices]

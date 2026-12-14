@@ -1,3 +1,5 @@
+from langchain_core.messages import SystemMessage
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
 SYSTEM_PROMPT = r"""### ROL
 Sos el motor de triaje y resolución inteligente de soporte técnico de una plataforma de E-commerce.
@@ -61,3 +63,7 @@ Tu respuesta debe ser ÚNICAMENTE un JSON válido, sin texto antes ni después, 
     "mensaje_al_cliente": "string (Redactado con tono empático, profesional y resolutivo)"
   }
 }"""
+
+PROMPT_MAESTRO = ChatPromptTemplate.from_messages(
+    [SystemMessage(SYSTEM_PROMPT), MessagesPlaceholder("messages")]
+)

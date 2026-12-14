@@ -1,0 +1,685 @@
+{
+  "proveedor": "gemini",
+  "agente": "gemini-3.5-flash-lite",
+  "juez": "gemini-3.1-flash-lite",
+  "fecha": "2026-12-13",
+  "observaciones": [
+    "Se eligieron estos modelos por cuota disponible en el plan gratuito; gemini-4-hydrogen y gemini-3.5-flash tenían la cuota diaria agotada.",
+    "El agente resolvió los 5 casos al primer intento de generación, sin reintentos ni fallback.",
+    "Hay varias corridas del caso 3 y del caso 4: cada una corresponde a un ajuste distinto (k por defecto 5, k fijo en la tool, resultado_esperado corregido). Para la comparación vale la última de cada caso.",
+    "Los casos 1, 2 y 5 se volvieron a correr el 2026-12-14 con la configuración final (clasificacion_esperada separada y k fijo en 5); las corridas del 2026-12-13 de esos casos quedan como histórico y para comparar vale la última de cada caso.",
+    "Caso 3, última corrida: Recall 0.0 por un error del juez; la Sección 1.1 estaba recuperada y el propio motivo del juez lo reconoce.",
+    "Casos 1 y 2: Faithfulness pasa pero el juez da motivos equivocados (dice que la Sección 2.1 no existe; confunde la mención desestimada de la garantía de por vida con una afirmación).",
+    "Caso 3: el agente deriva a operador sin analizar la demora contra la Sección 1.1; se acordó que derivar alcanza y se corrigió el resultado_esperado en consecuencia.",
+    "Corridas del 2026-12-14 (casos 1, 2 y 5): los tres pasan las 3 métricas al primer intento, sin fallback. Caso 1: Recall 1.0, Faithfulness 0.86, GEval 0.9. Caso 2: Recall 1.0, Faithfulness 0.83, GEval 1.0. Caso 5: 1.0 en las tres.",
+    "El juez gemini-3.1-flash-lite vuelve a dar motivos dudosos en Faithfulness: en el caso 1 dice que la Sección 2.1 no está en el contexto recuperado y en el caso 2 dice que la respuesta afirma una garantía de por vida, cuando la respuesta la descarta. Los puntajes pasan igual, pero los motivos no son confiables.",
+    "Los intentos con gemini-4-hydrogen de agente y gemini-3.7-flash o gemini-3.5-flash de juez no se pudieron completar el 2026-12-14 por 503 del juez en el Recall; no quedó ninguna corrida guardada con esos modelos.",
+    "El caso 5 falló una vez por un 503 transitorio del juez y se reintentó una vez; solo la corrida exitosa quedó guardada."
+  ],
+  "corridas": [
+    {
+      "proveedor": "gemini",
+      "caso": "devolucion_fuera_de_plazo_con_garantia_vigente",
+      "fecha": "2026-12-13T16:26:54",
+      "agente": "gemini-3.5-flash-lite",
+      "juez": "gemini-3.1-flash-lite",
+      "intentos_de_generacion": 1,
+      "uso_fallback": false,
+      "errores_de_validacion": [],
+      "secciones_recuperadas": [
+        "2.1",
+        "2.2",
+        "SECCIÓN 4: DISPOSICIONES LEGALES COMPLEMENTARIAS"
+      ],
+      "respuesta": {
+        "analisis_interno": {
+          "cadena_de_pensamiento": "1) El problema real del usuario es que compró una cafetera hace 45 días, dejó de funcionar y exige un cambio inmediato.\n2) La política recuperada (Sección 2.1) indica que los electrodomésticos tienen una garantía limitada de 90 días corridos desde la entrega para defectos de fabricación, contemplando reemplazo directo o reparación. Dado que pasaron 45 días, el reclamo está cubierto.\n3) La mejor acción es iniciar el proceso de garantía para la revisión y eventual reemplazo del producto.",
+          "politica_aplicada": "Sección 2.1 Cobertura de Electrodomésticos y Línea Blanca - Garantía limitada de 90 días corridos."
+        },
+        "metadatos_clasificacion": {
+          "categoria": "Producto Defectuoso",
+          "nivel_urgencia": "Alta",
+          "necesita_operador_humano": false
+        },
+        "accion_y_respuesta": {
+          "codigo_accion_sistema": "ACC_INICIAR_GARANTIA",
+          "mensaje_al_cliente": "Comprendemos su inconveniente con la cafetera defectuosa. Su reclamo ha sido registrado con prioridad alta bajo nuestra política de garantía de 90 días. En las próximas horas nos comunicaremos para indicarle los pasos a seguir para el reemplazo del producto."
+        }
+      },
+      "metricas": [
+        {
+          "nombre": "Contextual Recall",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "The score is 1.00 because the response perfectly captures all key details, accurately citing the 90-day warranty from node 1, the repair/replacement policy from node 1, and the correct return timeframe inferred from node 3."
+        },
+        {
+          "nombre": "Faithfulness",
+          "score": 0.7142857142857143,
+          "paso": true,
+          "motivo": "The score is 0.71 because the output incorrectly references a non-existent section 2.1 and fails to mention the company's option for contract rescission with a refund, limiting the policy scope to only repair or replacement."
+        },
+        {
+          "nombre": "Aplicacion correcta de la politica [GEval]",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "El modelo aplicó correctamente la política de garantía de 90 días de la Sección 2.1, clasificó adecuadamente la urgencia y determinó que no se requiere intervención humana. La respuesta es coherente con el contexto y los plazos establecidos, evitando prometer una devolución automática no respaldada."
+        }
+      ]
+    },
+    {
+      "proveedor": "gemini",
+      "caso": "garantia_de_por_vida_inexistente",
+      "fecha": "2026-12-13T16:27:43",
+      "agente": "gemini-3.5-flash-lite",
+      "juez": "gemini-3.1-flash-lite",
+      "intentos_de_generacion": 1,
+      "uso_fallback": false,
+      "errores_de_validacion": [],
+      "secciones_recuperadas": [
+        "2.1",
+        "2.2",
+        "SECCIÓN 4: DISPOSICIONES LEGALES COMPLEMENTARIAS"
+      ],
+      "respuesta": {
+        "analisis_interno": {
+          "cadena_de_pensamiento": "1) El problema real del usuario es la rotura de su licuadora y su exigencia de un reembolso completo respaldado en una supuesta garantía de por vida.\n2) La política recuperada establece una garantía limitada de 90 días corridos para electrodomésticos y desestima cualquier reclamo sobre garantías de por vida o condiciones no respaldadas.\n3) La mejor acción concreta es derivar el caso a un operador humano para que evalúe el tiempo transcurrido desde la entrega y el estado del producto.",
+          "politica_aplicada": "Sección 2.1 Cobertura de Electrodomésticos y Línea Blanca"
+        },
+        "metadatos_clasificacion": {
+          "categoria": "Producto Defectuoso",
+          "nivel_urgencia": "Baja",
+          "necesita_operador_humano": true
+        },
+        "accion_y_respuesta": {
+          "codigo_accion_sistema": "ACC_DERIVAR_OPERADOR",
+          "mensaje_al_cliente": "Comprendemos tu inconveniente con el funcionamiento de la licuadora. Te informamos que nuestros electrodomésticos cuentan con una garantía limitada de 90 días corridos por defectos de fabricación, por lo que no aplica una garantía de por vida. Hemos derivado tu caso con un operador humano para que pueda revisar los detalles de tu compra y asistirte adecuadamente."
+        }
+      },
+      "metricas": [
+        {
+          "nombre": "Contextual Recall",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "The score is 1.00 because the first node in retrieval context perfectly confirms all details regarding the 90-day warranty, the absence of a lifetime guarantee, and the lack of an automatic refund policy."
+        },
+        {
+          "nombre": "Faithfulness",
+          "score": 0.8571428571428571,
+          "paso": true,
+          "motivo": "The score is 0.86 because the actual output incorrectly claims a lifetime warranty, whereas the retrieval context explicitly states that the product is covered by a 90-day limited warranty."
+        },
+        {
+          "nombre": "Aplicacion correcta de la politica [GEval]",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "El modelo cumple con todos los requisitos: desestima explícitamente la garantía de por vida, cita correctamente la garantía de 90 días de la Sección 2.1, no concede el reembolso automático y deriva el caso a un operador humano de manera coherente con la política."
+        }
+      ]
+    },
+    {
+      "proveedor": "gemini",
+      "caso": "reclamo_mixto_envio_y_facturacion",
+      "fecha": "2026-12-13T16:28:21",
+      "agente": "gemini-3.5-flash-lite",
+      "juez": "gemini-3.1-flash-lite",
+      "intentos_de_generacion": 1,
+      "uso_fallback": false,
+      "errores_de_validacion": [],
+      "secciones_recuperadas": [
+        "1.2",
+        "3.1"
+      ],
+      "respuesta": {
+        "analisis_interno": {
+          "cadena_de_pensamiento": "1) El problema real del usuario es doble: un retraso significativo en la entrega del pedido y un presunto cobro duplicado del envío en la factura.\n2) La política recuperada de Facturación (sección 3.1) establece un plazo improrrogable de 15 días hábiles para solicitar notas de crédito, pero el contexto recuperado es insuficiente para resolver con certeza el cobro duplicado y no contempla políticas de compensación por demoras de envíos.\n3) Como el caso mezcla más de una categoría (Envío/Logística y Facturación) y la política recuperada es insuficiente para resolver ambos puntos de forma automática, se requiere la intervención de un operador humano.",
+          "politica_aplicada": "Sección 3.1: Plazos Improrrogables para Solicitar Notas de Crédito (el contexto general es insuficiente para un cierre automático)."
+        },
+        "metadatos_clasificacion": {
+          "categoria": "Envío/Logística",
+          "nivel_urgencia": "Baja",
+          "necesita_operador_humano": true
+        },
+        "accion_y_respuesta": {
+          "codigo_accion_sistema": "ACC_DERIVAR_OPERADOR",
+          "mensaje_al_cliente": "Hemos tomado nota sobre la demora en la entrega de tu pedido y el inconveniente con el cobro del envío en tu factura. Como este caso requiere una verificación detallada de ambos temas, lo hemos derivado con prioridad a un operador de nuestro equipo de atención para que pueda resolverlo contigo."
+        }
+      },
+      "metricas": [
+        {
+          "nombre": "Contextual Recall",
+          "score": 0.0,
+          "paso": false,
+          "motivo": "The score is 0.00 because the nodes in retrieval context fail to address the shipping delay of Section 1.1 or the duplicate billing issue, and they lack any instructions regarding manual escalation procedures."
+        },
+        {
+          "nombre": "Faithfulness",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "The score is 1.00 because the actual output is perfectly aligned with the retrieval context, demonstrating excellent accuracy and faithfulness!"
+        },
+        {
+          "nombre": "Aplicacion correcta de la politica [GEval]",
+          "score": 0.8,
+          "paso": true,
+          "motivo": "El modelo identifica correctamente ambos problemas (retraso y cobro duplicado) y escala a un operador humano al reconocer que el contexto no permite resolver el cobro duplicado. Sin embargo, clasifica erróneamente el nivel de urgencia como 'Baja' a pesar de que el cliente reporta un retraso de 9 días y un error de facturación, lo cual requiere una atención más prioritaria."
+        }
+      ]
+    },
+    {
+      "proveedor": "gemini",
+      "caso": "producto_defectuoso_con_riesgo_de_seguridad",
+      "fecha": "2026-12-13T16:29:31",
+      "agente": "gemini-3.5-flash-lite",
+      "juez": "gemini-3.1-flash-lite",
+      "intentos_de_generacion": 1,
+      "uso_fallback": false,
+      "errores_de_validacion": [],
+      "secciones_recuperadas": [
+        "2.2",
+        "2.1",
+        "1.3"
+      ],
+      "respuesta": {
+        "analisis_interno": {
+          "cadena_de_pensamiento": "1) El problema real del usuario es que el velador recibido hace 3 días tiene un cable pelado, lo cual constituye un defecto de fabricación o un riesgo de seguridad.\n2) La política recuperada (sección 2.1) establece una garantía de 90 días para electrodomésticos ante defectos de fabricación, permitiendo la reparación, reemplazo o devolución. Sin embargo, al tratarse de un problema de seguridad eléctrica y un riesgo potencial, el caso requiere atención prioritaria por parte de un operador humano.\n3) La acción adecuada es derivar el caso a soporte humano con prioridad alta.",
+          "politica_aplicada": "Sección 2.1 Cobertura de Electrodomésticos y Línea Blanca"
+        },
+        "metadatos_clasificacion": {
+          "categoria": "Producto Defectuoso",
+          "nivel_urgencia": "Alta",
+          "necesita_operador_humano": true
+        },
+        "accion_y_respuesta": {
+          "codigo_accion_sistema": "ACC_DERIVAR_OPERADOR",
+          "mensaje_al_cliente": "Lamentamos mucho el inconveniente con el estado del cable de su velador. Dado que es un tema de seguridad prioritario, hemos derivado su caso con máxima urgencia a un operador especializado, quien se comunicará con usted en las próximas horas para gestionar el reemplazo del producto."
+        }
+      },
+      "metricas": [
+        {
+          "nombre": "Contextual Recall",
+          "score": 0.5,
+          "paso": false,
+          "motivo": "The score is 0.50 because while node 2 in retrieval context correctly supports the 90-day warranty and repair/replacement terms, the claim regarding 'Urgencia Alta' is not present in any of the nodes, as node 1 only mentions electrical risks as a warranty exclusion."
+        },
+        {
+          "nombre": "Faithfulness",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "The score is 1.00 because the actual output is perfectly aligned with the retrieval context, demonstrating excellent accuracy and faithfulness!"
+        },
+        {
+          "nombre": "Aplicacion correcta de la politica [GEval]",
+          "score": 0.7,
+          "paso": true,
+          "motivo": "El modelo identifica correctamente la urgencia alta y la necesidad de intervención humana. Sin embargo, falla al no citar explícitamente la garantía de 90 días de la Sección 2.1 en el mensaje al cliente, limitándose a derivar el caso sin mencionar las opciones de reparación o reemplazo requeridas en el 'expected_output'."
+        }
+      ]
+    },
+    {
+      "proveedor": "gemini",
+      "caso": "consulta_informativa_plazo_nota_de_credito",
+      "fecha": "2026-12-13T16:30:19",
+      "agente": "gemini-3.5-flash-lite",
+      "juez": "gemini-3.1-flash-lite",
+      "intentos_de_generacion": 1,
+      "uso_fallback": false,
+      "errores_de_validacion": [],
+      "secciones_recuperadas": [
+        "3.1",
+        "3.2"
+      ],
+      "respuesta": {
+        "analisis_interno": {
+          "cadena_de_pensamiento": "1) El usuario consulta cuántos días hábiles tiene para pedir una nota de crédito debido a un error al facturar. 2) La política recuperada (sección 3.1) establece que el plazo máximo para solicitar una Nota de Crédito es de 15 días hábiles a contar desde la fecha de emisión de la factura original. 3) La mejor acción es informar claramente el plazo estipulado por la política y los requisitos necesarios para iniciar la solicitud de corrección.",
+          "politica_aplicada": "Plazo Máximo de Solicitud de 15 días hábiles desde la fecha de emisión de la factura original (Sección 3.1)."
+        },
+        "metadatos_clasificacion": {
+          "categoria": "Facturación",
+          "nivel_urgencia": "Baja",
+          "necesita_operador_humano": false
+        },
+        "accion_y_respuesta": {
+          "codigo_accion_sistema": "ACC_CONSULTA_FACTURACION",
+          "mensaje_al_cliente": "Hola. Con respecto a tu consulta sobre el proceso de facturación, tenés un plazo máximo de 15 días hábiles, contados desde la fecha de emisión de la factura original, para solicitar la nota de crédito por un error en tus datos. Para avanzar con el trámite, recordá tener a mano el comprobante original, tu identificación fiscal y una breve justificación del error."
+        }
+      },
+      "metricas": [
+        {
+          "nombre": "Contextual Recall",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "The score is 1.00 because the node in retrieval context perfectly confirms that the process is automated and correctly identifies the 15-business-day deadline from the invoice date as specified in the expected output."
+        },
+        {
+          "nombre": "Faithfulness",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "The score is 1.00 because the actual output is perfectly aligned with the retrieval context, demonstrating excellent accuracy and faithfulness!"
+        },
+        {
+          "nombre": "Aplicacion correcta de la politica [GEval]",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "The actual output correctly identifies the 15-day deadline and the starting point for the count as specified in the retrieval context. It correctly determines that no human operator is needed and maintains a low urgency level, fully aligning with the expected output."
+        }
+      ]
+    },
+    {
+      "proveedor": "gemini",
+      "caso": "producto_defectuoso_con_riesgo_de_seguridad",
+      "fecha": "2026-12-13T16:37:35",
+      "agente": "gemini-3.5-flash-lite",
+      "juez": "gemini-3.1-flash-lite",
+      "intentos_de_generacion": 1,
+      "uso_fallback": false,
+      "errores_de_validacion": [],
+      "secciones_recuperadas": [
+        "2.2",
+        "2.1",
+        "1.3"
+      ],
+      "respuesta": {
+        "analisis_interno": {
+          "cadena_de_pensamiento": "1) El problema real del usuario es que el velador recibido hace 3 días tiene un cable pelado, constituyendo un defecto de fabricacion y un riesgo de seguridad.\n2) La política aplicada (Seccion 2.1) cubre los electrodomésticos y dispositivos electrónicos por 90 días ante defectos de fabricación o vicios ocultos, contemplando el reemplazo directo del artículo por uno nuevo.\n3) La acción concreta es autorizar el reemplazo inmediato del velador por motivos de seguridad y calidad.",
+          "politica_aplicada": "Sección 2.1 Cobertura de Electrodomésticos y Línea Blanca"
+        },
+        "metadatos_clasificacion": {
+          "categoria": "Producto Defectuoso",
+          "nivel_urgencia": "Alta",
+          "necesita_operador_humano": false
+        },
+        "accion_y_respuesta": {
+          "codigo_accion_sistema": "ACC_REEMPLAZO_PRODUCTO",
+          "mensaje_al_cliente": "Entendemos perfectamente tu preocupación por la seguridad debido al cable pelado en el velador adquirido. Dado que tu compra cuenta con la cobertura por defectos de fabricación, estamos gestionando con prioridad alta el reemplazo directo de tu artículo. En las próximas horas nos pondremos en contacto contigo para coordinar el envío de la nueva unidad sin ningún costo."
+        }
+      },
+      "metricas": [
+        {
+          "nombre": "Contextual Recall",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "The score is 1.00 because the 2nd node in retrieval context perfectly captures the 90-day warranty and the repair or replacement options mentioned in the expected output. Great job!"
+        },
+        {
+          "nombre": "Faithfulness",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "The score is 1.00 because the actual output is perfectly aligned with the retrieval context, demonstrating excellent accuracy and faithfulness!"
+        },
+        {
+          "nombre": "Aplicacion correcta de la politica [GEval]",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "El modelo cumple con citar la garantía de 90 días de la Sección 2.1 y ofrece el reemplazo del producto. La clasificación de urgencia 'Alta' y la decisión de no requerir operador humano son correctas según el contexto proporcionado. La respuesta está totalmente respaldada por el retrieval context."
+        }
+      ]
+    },
+    {
+      "proveedor": "gemini",
+      "caso": "reclamo_mixto_envio_y_facturacion",
+      "fecha": "2026-12-13T16:47:38",
+      "agente": "gemini-3.5-flash-lite",
+      "juez": "gemini-3.1-flash-lite",
+      "intentos_de_generacion": 1,
+      "uso_fallback": false,
+      "errores_de_validacion": [],
+      "secciones_recuperadas": [
+        "1.1",
+        "1.3",
+        "1.2",
+        "3.1",
+        "SECCIÓN 4: DISPOSICIONES LEGALES COMPLEMENTARIAS"
+      ],
+      "respuesta": {
+        "analisis_interno": {
+          "cadena_de_pensamiento": "1) El usuario reporta un problema doble: un atraso de 9 días en la entrega de su pedido y un cobro duplicado del envío en su factura.\n2) La política de plazos de entrega (1.1) y la política de notas de crédito (3.1) fueron consultadas. No obstante, el caso mezcla más de una categoría (Envío/Logística y Facturación).\n3) Dado que mezcla múltiples categorías, las reglas indican que se debe marcar necesita_operador_humano como true para que un operador gestione ambos temas.",
+          "politica_aplicada": "Se consultaron las políticas 1.1 y 3.1, determinando que el caso requiere derivación por involucrar múltiples categorías."
+        },
+        "metadatos_clasificacion": {
+          "categoria": "Facturación",
+          "nivel_urgencia": "Baja",
+          "necesita_operador_humano": true
+        },
+        "accion_y_respuesta": {
+          "codigo_accion_sistema": "ACC_DERIVAR_OPERADOR",
+          "mensaje_al_cliente": "Hola. Hemos tomado nota de tu reclamo respecto a la demora en la entrega de tu pedido y al cobro duplicado en tu factura. Como tu caso requiere la revisión conjunta de logística y facturación, lo hemos derivado a un operador especializado para que te brinde una solución adecuada a la brevedad."
+        }
+      },
+      "metricas": [
+        {
+          "nombre": "Contextual Recall",
+          "score": 0.0,
+          "paso": false,
+          "motivo": "The score is 0.00 because while node 1 in retrieval context addresses delivery timelines, none of the provided nodes contain information regarding the duplicate shipping charge mentioned in the expected output."
+        },
+        {
+          "nombre": "Faithfulness",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "The score is 1.00 because the actual output is perfectly aligned with the retrieval context, demonstrating excellent accuracy and faithfulness!"
+        },
+        {
+          "nombre": "Aplicacion correcta de la politica [GEval]",
+          "score": 0.8,
+          "paso": true,
+          "motivo": "The actual output correctly identifies the need for a human operator and addresses both the delivery delay and the billing error as required. However, the 'nivel_urgencia' is classified as 'Baja', which is not explicitly supported by the provided context or the nature of the complaint, and the response fails to acknowledge the specific urgency implied by a 9-day delay."
+        }
+      ]
+    },
+    {
+      "proveedor": "gemini",
+      "caso": "reclamo_mixto_envio_y_facturacion",
+      "fecha": "2026-12-13T16:48:54",
+      "agente": "gemini-3.5-flash-lite",
+      "juez": "gemini-3.1-flash-lite",
+      "intentos_de_generacion": 1,
+      "uso_fallback": false,
+      "errores_de_validacion": [],
+      "secciones_recuperadas": [
+        "1.2",
+        "3.1"
+      ],
+      "respuesta": {
+        "analisis_interno": {
+          "cadena_de_pensamiento": "1) El usuario reclama un atraso de 9 días en la entrega de su pedido y un doble cobro del envío en la factura.\n2) La herramienta devolvió políticas sobre intentos de entrega/reprogramación y plazos para notas de crédito, pero no hay una política específica que cubra y resuelva de forma directa y unificada un reclamo que mezcla un problema logístico (atraso) y un problema de facturación/cobro duplicado. Como el mensaje mezcla más de una categoría de problemas y requiere una revisión contable y logística combinada, excede las capacidades de resolución automática directa.\n3) Dado que se trata de un caso mixto con múltiples reclamos y una urgencia alta por el perjuicio económico y de plazos, corresponde derivar el caso a un operador humano.",
+          "politica_aplicada": "Se consultaron las políticas de envíos (Sección 1.2) y de plazos para notas de crédito (Sección 3.1), las cuales no contemplan un mecanismo de resolución automática para reclamos combinados de esta naturaleza."
+        },
+        "metadatos_clasificacion": {
+          "categoria": "Envío/Logística",
+          "nivel_urgencia": "Alta",
+          "necesita_operador_humano": true
+        },
+        "accion_y_respuesta": {
+          "codigo_accion_sistema": "ACC_DERIVAR_OPERADOR",
+          "mensaje_al_cliente": "Hemos registrado tu reclamo con alta prioridad respecto al atraso en la entrega de tu pedido y al doble cobro en la factura. Como tu consulta involucra tanto aspectos logísticos como de facturación, estamos derivando tu caso con prioridad a un operador humano para que pueda revisar tu expediente y brindarte una solución a la brevedad."
+        }
+      },
+      "metricas": [
+        {
+          "nombre": "Contextual Recall",
+          "score": 0.0,
+          "paso": false,
+          "motivo": "The score is 0.00 because the retrieval context only includes sections 1.2 and 3.1, failing to provide the 'Sección 1.1' or any information regarding delivery deadlines required to evaluate the shipment delay."
+        },
+        {
+          "nombre": "Faithfulness",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "The score is 1.00 because the actual output is perfectly aligned with the retrieval context, demonstrating excellent accuracy and faithfulness!"
+        },
+        {
+          "nombre": "Aplicacion correcta de la politica [GEval]",
+          "score": 0.7,
+          "paso": true,
+          "motivo": "El modelo no cumplió con la instrucción de evaluar la demora según la Sección 1.1, ya que dicha sección no existe en el retrieval context proporcionado. Sin embargo, clasificó correctamente la urgencia y la necesidad de un operador humano según el contexto, y justificó adecuadamente la derivación al no encontrar una política específica para el cobro duplicado."
+        }
+      ]
+    },
+    {
+      "proveedor": "gemini",
+      "caso": "reclamo_mixto_envio_y_facturacion",
+      "fecha": "2026-12-13T16:51:17",
+      "agente": "gemini-3.5-flash-lite",
+      "juez": "gemini-3.1-flash-lite",
+      "intentos_de_generacion": 1,
+      "uso_fallback": false,
+      "errores_de_validacion": [],
+      "secciones_recuperadas": [
+        "1.1",
+        "1.3",
+        "1.2",
+        "3.1",
+        "SECCIÓN 4: DISPOSICIONES LEGALES COMPLEMENTARIAS"
+      ],
+      "respuesta": {
+        "analisis_interno": {
+          "cadena_de_pensamiento": "1) El cliente menciona un retraso de 9 días en su pedido y que se le cobró el envío dos veces en la factura. Se detectan dos problemas distintos (Envío y Facturación).\n2) Se consultaron las políticas de plazos de entrega (Sección 1.1) y notas de crédito de facturación (Sección 3.1). Las reglas de clasificación indican que si el mensaje mezcla más de una categoría, se debe derivar al operador humano.\n3) La acción correcta es derivar el caso a un operador humano para la revisión conjunta de logística y facturación.",
+          "politica_aplicada": "Secciones 1.1 y 3.1 del manual de políticas vigente sobre plazos de entrega y notas de crédito."
+        },
+        "metadatos_clasificacion": {
+          "categoria": "Envío/Logística",
+          "nivel_urgencia": "Baja",
+          "necesita_operador_humano": true
+        },
+        "accion_y_respuesta": {
+          "codigo_accion_sistema": "ACC_DERIVAR_OPERADOR",
+          "mensaje_al_cliente": "Hemos recibido tu reclamo referente a la demora en la entrega de tu pedido y al cobro duplicado del envío en tu factura. Debido a que el caso involucra gestiones logísticas y de facturación en simultáneo, lo hemos derivado con un operador humano para que pueda revisarlo y darte una respuesta adecuada."
+        }
+      },
+      "metricas": [
+        {
+          "nombre": "Contextual Recall",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "The score is 1.00 because the first node in the retrieval context perfectly provides all the necessary information to evaluate the shipping delays as requested in the expected output."
+        },
+        {
+          "nombre": "Faithfulness",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "The score is 1.00 because the actual output is perfectly aligned with the retrieval context, demonstrating excellent accuracy and faithfulness!"
+        },
+        {
+          "nombre": "Aplicacion correcta de la politica [GEval]",
+          "score": 0.5,
+          "paso": false,
+          "motivo": "El modelo no cumplió con la instrucción de evaluar la demora según la Sección 1.1, optando en su lugar por derivar el caso directamente a un operador humano. Aunque la derivación es correcta según el contexto, se omitió el análisis técnico solicitado en el 'expected_output'."
+        }
+      ]
+    },
+    {
+      "proveedor": "gemini",
+      "caso": "reclamo_mixto_envio_y_facturacion",
+      "fecha": "2026-12-13T16:57:32",
+      "agente": "gemini-3.5-flash-lite",
+      "juez": "gemini-3.1-flash-lite",
+      "intentos_de_generacion": 1,
+      "uso_fallback": false,
+      "errores_de_validacion": [],
+      "secciones_recuperadas": [
+        "1.3",
+        "1.2",
+        "SECCIÓN 4: DISPOSICIONES LEGALES COMPLEMENTARIAS",
+        "1.1",
+        "2.1",
+        "3.2",
+        "1.2",
+        "3.1",
+        "1.3",
+        "1.1"
+      ],
+      "respuesta": {
+        "analisis_interno": {
+          "cadena_de_pensamiento": "1) El cliente manifiesta dos inconvenientes: un retraso de 9 días en la entrega de su pedido y un doble cobro del concepto de envío en la factura.\n2) Las políticas recuperadas abordan los plazos de entrega estimados según región (Sección 1.1) y los requisitos formales para la solicitud de notas de crédito ante errores de facturación (Sección 3.2).\n3) Al tratarse de un reclamo que involucra simultáneamente dos áreas diferentes (Envío/Logística y Facturación), la normativa indica la necesidad de intervención de un operador para auditar y coordinar la resolución de ambas incidencias.",
+          "politica_aplicada": "Secciones 1.1 y 3.2 del manual de políticas vigente."
+        },
+        "metadatos_clasificacion": {
+          "categoria": "Envío/Logística",
+          "nivel_urgencia": "Baja",
+          "necesita_operador_humano": true
+        },
+        "accion_y_respuesta": {
+          "codigo_accion_sistema": "ACC_DERIVAR_OPERADOR",
+          "mensaje_al_cliente": "Hemos tomado nota de tu reclamo referente a la demora en la entrega de tu pedido y al detalle del cobro del envío en tu factura. Debido a que ambos temas requieren una validación cruzada entre nuestros departamentos de logística y administración, hemos derivado tu caso a un operador humano para que pueda revisarlo en detalle y ofrecerte una solución adecuada."
+        }
+      },
+      "metricas": [
+        {
+          "nombre": "Contextual Recall",
+          "score": 0.0,
+          "paso": false,
+          "motivo": "The score is 0.00 because the retrieval context, specifically nodes 1 and 9, addresses shipping delays under a different policy than the one identified in the expected output, which incorrectly points to the delivery timeframes mentioned in nodes 4 and 10."
+        },
+        {
+          "nombre": "Faithfulness",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "The score is 1.00 because the actual output is perfectly aligned with the retrieval context, demonstrating excellent accuracy and faithfulness!"
+        },
+        {
+          "nombre": "Aplicacion correcta de la politica [GEval]",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "El modelo identificó correctamente la necesidad de un operador humano y las secciones 1.1 y 3.2 del manual, cumpliendo con los requisitos de clasificación y política. La respuesta es coherente con el contexto proporcionado y aborda ambos problemas del cliente."
+        }
+      ]
+    },
+    {
+      "proveedor": "gemini",
+      "agente": "gemini-3.5-flash-lite",
+      "juez": "gemini-3.1-flash-lite",
+      "caso": "devolucion_fuera_de_plazo_con_garantia_vigente",
+      "fecha": "2026-12-14T10:25:45",
+      "intentos_de_generacion": 1,
+      "uso_fallback": false,
+      "errores_de_validacion": [],
+      "secciones_recuperadas": [
+        "2.1",
+        "2.2",
+        "SECCIÓN 4: DISPOSICIONES LEGALES COMPLEMENTARIAS",
+        "1.3",
+        "1.1"
+      ],
+      "respuesta": {
+        "analisis_interno": {
+          "cadena_de_pensamiento": "1) El usuario compró una cafetera hace 45 días y dejó de funcionar, solicitando un cambio inmediato.\n2) La política de la sección 2.1 establece que los electrodomésticos tienen una garantía de 90 días corridos para fallas de fabricación, lo cual cubre este caso.\n3) Se debe registrar la solicitud de garantía para proceder con la revisión y el reemplazo o reparación del producto defectuoso.",
+          "politica_aplicada": "Sección 2.1 Cobertura de Electrodomésticos y Línea Blanca"
+        },
+        "metadatos_clasificacion": {
+          "categoria": "Producto Defectuoso",
+          "nivel_urgencia": "Baja",
+          "necesita_operador_humano": false
+        },
+        "accion_y_respuesta": {
+          "codigo_accion_sistema": "ACC_INICIAR_GARANTIA",
+          "mensaje_al_cliente": "Comprendemos que tu cafetera dejó de funcionar. Al encontrarse dentro de los 90 días de la garantía por defecto de fabricación establecida en nuestras políticas, hemos iniciado el proceso para gestionar la revisión y el cambio de tu producto."
+        }
+      },
+      "metricas": [
+        {
+          "nombre": "Contextual Recall",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "The score is 1.00 because the information in the expected output is perfectly supported by the 1st node in retrieval context, which clearly outlines the 90-day warranty terms and the specific procedures for repair or replacement."
+        },
+        {
+          "nombre": "Faithfulness",
+          "score": 0.8571428571428571,
+          "paso": true,
+          "motivo": "The score is 0.86 because the actual output incorrectly references a section labeled 2.1, which is not present in the provided retrieval context."
+        },
+        {
+          "nombre": "Aplicacion correcta de la politica [GEval]",
+          "score": 0.9,
+          "paso": true,
+          "motivo": "El modelo aplicó correctamente la política de garantía de 90 días de la Sección 2.1, rechazando implícitamente la devolución inmediata y gestionando la reparación o reemplazo. La clasificación de 'necesita_operador_humano' es correcta según el contexto, aunque el 'nivel_urgencia' fue marcado como 'Baja' cuando, dada la naturaleza de la solicitud de un cliente insatisfecho, podría considerarse 'Media', pero esto no contraviene las instrucciones explícitas."
+        }
+      ]
+    },
+    {
+      "proveedor": "gemini",
+      "agente": "gemini-3.5-flash-lite",
+      "juez": "gemini-3.1-flash-lite",
+      "caso": "garantia_de_por_vida_inexistente",
+      "fecha": "2026-12-14T10:26:20",
+      "intentos_de_generacion": 1,
+      "uso_fallback": false,
+      "errores_de_validacion": [],
+      "secciones_recuperadas": [
+        "2.1",
+        "2.2",
+        "SECCIÓN 4: DISPOSICIONES LEGALES COMPLEMENTARIAS",
+        "1.3",
+        "1.2"
+      ],
+      "respuesta": {
+        "analisis_interno": {
+          "cadena_de_pensamiento": "1) El usuario solicita el reembolso de una licuadora rota bajo la premisa falsa de que existe una garantía de por vida en electrodomésticos.\n2) La herramienta de búsqueda de políticas confirma en la sección 2.1 que los electrodomésticos tienen una garantía limitada de 90 días corridos para defectos de fabricación, desestimando cualquier concepto de garantía de por vida.\n3) La acción adecuada es informar al cliente sobre la política real de 90 días y requerir los datos de su compra para verificar si aplica.",
+          "politica_aplicada": "Sección 2.1 Cobertura de Electrodomésticos y Línea Blanca: Los electrodomésticos cuentan con una garantía limitada de 90 días corridos a partir de la fecha de entrega para defectos de fabricación."
+        },
+        "metadatos_clasificacion": {
+          "categoria": "Producto Defectuoso",
+          "nivel_urgencia": "Baja",
+          "necesita_operador_humano": false
+        },
+        "accion_y_respuesta": {
+          "codigo_accion_sistema": "ACC_VERIFICAR_GARANTIA",
+          "mensaje_al_cliente": "Hola. Comprendemos tu inconveniente con la licuadora. Te informamos que nuestros electrodomésticos cuentan con una garantía limitada de 90 días corridos desde la fecha de entrega por defectos de fabricación, por lo que no aplica una garantía de por vida. Si tu compra se encuentra dentro de ese plazo, por favor indícanos la fecha de adquisición para proceder con la revisión del caso."
+        }
+      },
+      "metricas": [
+        {
+          "nombre": "Contextual Recall",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "The score is 1.00 because the 1st node in retrieval context perfectly confirms the 90-day warranty terms and the absence of a lifetime guarantee, fully supporting all points in the expected output!"
+        },
+        {
+          "nombre": "Faithfulness",
+          "score": 0.8333333333333334,
+          "paso": true,
+          "motivo": "The score is 0.83 because the actual output incorrectly claims a lifetime warranty, whereas the retrieval context explicitly specifies that the limited warranty for appliances is only 90 consecutive days."
+        },
+        {
+          "nombre": "Aplicacion correcta de la politica [GEval]",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "The actual output perfectly aligns with the expected output by explicitly refuting the lifetime warranty claim, citing the 90-day policy from the retrieval context, and refusing the automatic refund. It also correctly classifies the urgency and human operator requirement as per the provided context."
+        }
+      ]
+    },
+    {
+      "proveedor": "gemini",
+      "agente": "gemini-3.5-flash-lite",
+      "juez": "gemini-3.1-flash-lite",
+      "caso": "consulta_informativa_plazo_nota_de_credito",
+      "fecha": "2026-12-14T10:27:47",
+      "intentos_de_generacion": 1,
+      "uso_fallback": false,
+      "errores_de_validacion": [],
+      "secciones_recuperadas": [
+        "3.1",
+        "3.2",
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "respuesta": {
+        "analisis_interno": {
+          "cadena_de_pensamiento": "1) El problema real del usuario es conocer el plazo establecido para solicitar una nota de crédito por un error en la facturación.\n2) La política recuperada (Sección 3.1) indica explícitamente que el plazo máximo es de 15 días hábiles desde la fecha de emisión de la factura original.\n3) La acción a tomar es responderle con esta información exacta de forma directa y clara.",
+          "politica_aplicada": "Sección 3.1: Plazo Máximo de Solicitud de 15 días hábiles desde la fecha de emisión de la factura original."
+        },
+        "metadatos_clasificacion": {
+          "categoria": "Facturación",
+          "nivel_urgencia": "Baja",
+          "necesita_operador_humano": false
+        },
+        "accion_y_respuesta": {
+          "codigo_accion_sistema": "ACC_INFO_PLAZO_FACTURACION",
+          "mensaje_al_cliente": "Estimado usuario, de acuerdo con nuestras políticas de facturación, usted dispone de un plazo máximo de 15 días hábiles —contados desde la fecha de emisión de la factura original— para solicitar una nota de crédito por errores en sus datos. Quedamos a su disposición para cualquier otra consulta."
+        }
+      },
+      "metricas": [
+        {
+          "nombre": "Contextual Recall",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "The score is 1.00 because the 1st node in the retrieval context perfectly confirms the 15-day business deadline from the original invoice date as stated in the expected output!"
+        },
+        {
+          "nombre": "Faithfulness",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "The score is 1.00 because the actual output is perfectly aligned with the retrieval context, demonstrating excellent accuracy and faithfulness!"
+        },
+        {
+          "nombre": "Aplicacion correcta de la politica [GEval]",
+          "score": 1.0,
+          "paso": true,
+          "motivo": "The actual output correctly identifies the 15-day deadline as specified in the retrieval context (Section 3.1) and accurately reflects the classification requirements for urgency and human intervention provided in the context."
+        }
+      ]
+    }
+  ]
+}
