@@ -21,6 +21,13 @@ def leer_booleano(nombre: str, por_defecto: bool) -> bool:
     raise RuntimeError(f"{nombre} tiene que ser true o false, pero vale '{valor}'")
 
 
+def leer_opcion(nombre: str, opciones: tuple[str, ...], por_defecto: str) -> str:
+    valor = (os.getenv(nombre) or por_defecto).strip().lower()
+    if valor not in opciones:
+        raise RuntimeError(f"{nombre} tiene que ser una de {list(opciones)}, pero vale '{valor}'")
+    return valor
+
+
 def leer_entero_positivo(nombre: str, por_defecto: int) -> int:
     valor = os.getenv(nombre)
     if valor is None:
@@ -34,30 +41,27 @@ def leer_entero_positivo(nombre: str, por_defecto: int) -> int:
     return numero
 
 
-def validar_langsmith(tracing_activado: bool, api_key: str | None) -> None:
-    if tracing_activado and not api_key:
-        raise RuntimeError("LANGSMITH_TRACING está en true pero falta LANGSMITH_API_KEY en el .env")
-
-
-MODEL: str = os.getenv("MODEL") or ""
-HOST: str = os.getenv("HOST", "http://localhost:11434")
 UPSTASH_VECTOR_REST_URL = os.getenv("UPSTASH_VECTOR_REST_URL")
 UPSTASH_VECTOR_REST_TOKEN = os.getenv("UPSTASH_VECTOR_REST_TOKEN")
 
-if not MODEL:
-    raise RuntimeError("Falta MODEL en el .env")
+PROVEEDORES_LLM = ("gemini", "ollama")
+PROVEEDOR_LLM: str = leer_opcion("PROVEEDOR_LLM", PROVEEDORES_LLM, "gemini")
+
+GEMINI_API_KEY: str | None = os.getenv("GEMINI_API_KEY")
+GEMINI_MODELO_AGENTE: str = os.getenv("GEMINI_MODELO_AGENTE") or "gemini-4-hydrogen"
+GEMINI_MODELO_JUEZ: str = os.getenv("GEMINI_MODELO_JUEZ") or "gemini-3.1-flash-lite"
+
+OLLAMA_HOST: str = os.getenv("OLLAMA_HOST") or "http://localhost:11434"
+OLLAMA_MODELO_AGENTE: str = os.getenv("OLLAMA_MODELO_AGENTE") or "qwen2.5:7b"
+OLLAMA_MODELO_JUEZ: str = os.getenv("OLLAMA_MODELO_JUEZ") or "qwen2.5:3b"
+
+if PROVEEDOR_LLM == "gemini" and not GEMINI_API_KEY:
+    raise RuntimeError("PROVEEDOR_LLM es gemini pero falta GEMINI_API_KEY en el .env")
 
 if not UPSTASH_VECTOR_REST_URL or not UPSTASH_VECTOR_REST_TOKEN:
     raise RuntimeError("Faltan UPSTASH_VECTOR_REST_URL / UPSTASH_VECTOR_REST_TOKEN en el .env")
 
-LANGSMITH_TRACING: bool = leer_booleano("LANGSMITH_TRACING", False)
-LANGSMITH_API_KEY: str | None = os.getenv("LANGSMITH_API_KEY")
-LANGSMITH_PROJECT: str = os.getenv("LANGSMITH_PROJECT") or "tp5-politicas"
 MAX_ITERACIONES_TOOLS: int = leer_entero_positivo("MAX_ITERACIONES_TOOLS", 3)
 MAX_INTENTOS_VALIDACION: int = leer_entero_positivo("MAX_INTENTOS_VALIDACION", 2)
-
-validar_langsmith(LANGSMITH_TRACING, LANGSMITH_API_KEY)
-os.environ["LANGSMITH_TRACING"] = "true" if LANGSMITH_TRACING else "false"
-os.environ["LANGSMITH_PROJECT"] = LANGSMITH_PROJECT
 
 cliente_upstash = Index(url=UPSTASH_VECTOR_REST_URL, token=UPSTASH_VECTOR_REST_TOKEN)

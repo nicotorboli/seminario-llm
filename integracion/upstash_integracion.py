@@ -16,6 +16,7 @@ _DESCRIPCION_TOOL = (
 )
 _MOTIVO_SIN_RESULTADOS = "No se encontraron políticas suficientemente relevantes para esta consulta."
 _MOTIVO_CONSULTA_VACIA = "La consulta no puede estar vacía."
+K_POR_DEFECTO_BUSCAR_POLITICA = 5
 _ERRORES_DE_BUSQUEDA = (UpstashError, ClientError, httpx.HTTPError)
 
 
@@ -31,11 +32,11 @@ class PoliticasUpstashRetriever(BaseRetriever):
 
 
 @tool(description=_DESCRIPCION_TOOL, response_format="content_and_artifact")
-def buscar_politica(consulta: str, k: int = 3) -> tuple[dict, list[Document]]:
-    return buscar_politica_impl(consulta, k)
+def buscar_politica(consulta: str) -> tuple[dict, list[Document]]:
+    return buscar_politica_impl(consulta, K_POR_DEFECTO_BUSCAR_POLITICA)
 
 
-def buscar_politica_impl(consulta: str, k: int = 3) -> tuple[dict, list[Document]]:
+def buscar_politica_impl(consulta: str, k: int = K_POR_DEFECTO_BUSCAR_POLITICA) -> tuple[dict, list[Document]]:
     if not consulta.strip():
         return {"resultados": [], "motivo": _MOTIVO_CONSULTA_VACIA}, []
     try:

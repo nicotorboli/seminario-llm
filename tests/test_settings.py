@@ -1,6 +1,6 @@
 import pytest
 
-from settings import leer_booleano, leer_entero_positivo, validar_langsmith
+from settings import leer_booleano, leer_entero_positivo, leer_opcion
 
 
 @pytest.mark.parametrize("valor", ["true", "True", " TRUE ", "1"])
@@ -51,15 +51,20 @@ def test_leer_entero_positivo_rechaza_valores_invalidos(monkeypatch: pytest.Monk
         leer_entero_positivo("VARIABLE_DE_PRUEBA", 3)
 
 
-@pytest.mark.parametrize("api_key", [None, ""])
-def test_tracing_activado_sin_api_key_falla(api_key: str | None) -> None:
-    with pytest.raises(RuntimeError, match="LANGSMITH_API_KEY"):
-        validar_langsmith(True, api_key)
+def test_leer_opcion_normaliza_el_valor_del_entorno(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("VARIABLE_DE_PRUEBA", " Ollama ")
+
+    assert leer_opcion("VARIABLE_DE_PRUEBA", ("gemini", "ollama"), "gemini") == "ollama"
 
 
-def test_tracing_desactivado_sin_api_key_no_falla() -> None:
-    validar_langsmith(False, None)
+def test_leer_opcion_sin_variable_devuelve_el_valor_por_defecto(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("VARIABLE_DE_PRUEBA", raising=False)
+
+    assert leer_opcion("VARIABLE_DE_PRUEBA", ("gemini", "ollama"), "gemini") == "gemini"
 
 
-def test_tracing_activado_con_api_key_no_falla() -> None:
-    validar_langsmith(True, "una-key")
+def test_leer_opcion_rechaza_valores_fuera_de_las_opciones(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("VARIABLE_DE_PRUEBA", "openai")
+
+    with pytest.raises(RuntimeError, match="VARIABLE_DE_PRUEBA"):
+        leer_opcion("VARIABLE_DE_PRUEBA", ("gemini", "ollama"), "gemini")
